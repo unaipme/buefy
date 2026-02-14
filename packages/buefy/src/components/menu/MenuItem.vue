@@ -26,7 +26,8 @@
             />
         </component>
         <!-- sub menu items -->
-        <template v-if="$slots.default">
+        <p>Hola {{ $slots.default }} {{ hasDefaultSlot }}</p>
+        <template v-if="hasDefaultSlot">
             <transition :name="animation">
                 <ul v-show="newExpanded">
                     <slot />
@@ -103,6 +104,19 @@ export default defineComponent({
     computed: {
         ariaRoleMenu() {
             return this.ariaRole === 'menuitem' ? this.ariaRole : undefined
+        },
+        hasDefaultSlot() {
+            const slot = this.$slots.default?.()
+            if (!slot) {
+                return false
+            }
+            if (
+                slot.some((vnode) => Array.isArray(vnode.children) &&
+                vnode.children.length === 0)
+            ) {
+                return false
+            }
+            return true
         }
     },
     watch: {
